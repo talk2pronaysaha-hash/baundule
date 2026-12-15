@@ -202,4 +202,18 @@ class SiteTest extends TestCase
         $this->actingAs($this->admin())->post('/admin/reviews/bulk', ['ids' => $pending, 'action' => 'set:is_approved'])->assertRedirect();
         $this->assertSame(0, Review::where('is_approved', false)->count());
     }
+
+    public function test_uploaded_files_are_served_without_the_storage_link(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('settings/logo.png', 'png-bytes');
+
+        $response = $this->get('/storage/settings/logo.png')->assertOk();
+        $this->assertSame('png-bytes', $response->streamedContent());
+        $this->assertStringContainsString('max-age=2592000', $response->headers->get('Cache-Control'));
+        $response->assertCookieMissing(config('session.cookie'));
+
+        $this->get('/storage/settings/missing.png')->assertNotFound();
+        $this->get('/storage/../.env')->assertNotFound();
+    }
 }

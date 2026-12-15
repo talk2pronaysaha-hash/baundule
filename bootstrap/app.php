@@ -1,16 +1,20 @@
 <?php
 
+use App\Http\Controllers\MediaController;
 use App\Http\Middleware\EnsureAdmin;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
+        // Uploaded files, for hosts where the public/storage link can't be used. Outside the "web" group: no session or cookies.
+        then: fn () => Route::get('storage/{path}', MediaController::class)->where('path', '.*')->name('media'),
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias(['admin' => EnsureAdmin::class]);

@@ -33,7 +33,8 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // Off: its /storage/{path} route (signed private links, unused here) would shadow the public uploads route.
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],
